@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meshtastic ⇄ MeshCore Interworking Gateway — Hanshana Weerakoon</title>
+<meta name="description" content="Final Year Project: a gateway that lets Meshtastic and MeshCore LoRa mesh networks talk to each other during disasters, with SDN-based multi-gateway control.">
+<meta name="theme-color" content="#0b0909">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Meshtastic ⇄ MeshCore Interworking Gateway — Hanshana Weerakoon">
+<meta property="og:description" content="Bridging Meshtastic and MeshCore LoRa meshes for disaster-resilient communication. Reachability 48% → 100%.">
+<meta property="og:image" content="https://portfolio.hanshana-weerakoon.tech/assets/projects/mig/testbed.webp">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/style.css?v=6">
+<link rel="stylesheet" href="../css/project.css?v=1">
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="../index.html" aria-label="Back to the portfolio home page"><span>HW</span>Hanshana Weerakoon</a>
+    <div class="nav-links">
+      <a href="#problem"><b>Problem</b></a>
+      <a href="#architecture"><b>Architecture</b></a>
+      <a href="#results"><b>Results</b></a>
+      <a href="#sdn"><b>SDN</b></a>
+      <a href="#gallery"><b>Gallery</b></a>
+    </div>
+    <a class="btn btn-light btn-sm" href="../index.html#work">← All projects</a>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="p-hero" id="top">
+  <div class="p-hero-bg tiles" aria-hidden="true"></div>
+  <div class="wrap p-hero-in">
+    <div>
+      <p class="eyebrow">Final Year Project</p>
+      <h2>Meshtastic ⇄ MeshCore <b>Interworkig Gateway</b></h2>
+      <p class="p-sub">Meshtastic / MeshCore Interworking for Disaster-Resilient LoRa Mesh Networks</p>
+      <p class="lead">When a disaster takes mobile networks down, people fall back to off-grid LoRa radios. But they are split between two mesh firmwares, Meshtastic and MeshCore, that cannot hear each other. MIG is a gateway that bridges them, so a victim on one network can reach a rescue team on the other, without changing the firmware on anyone's device.</p>
+      <ul class="tags p-tags"><li class="role">In progress</li><li>Jun 2026 – Apr 2027</li><li>University of Moratuwa</li></ul>
+      <div class="hero-tools">
+      <h3>Tools &amp; Technologies</h3>
+      <ul class="tags">
+        <li>Python</li>
+        <li>C++</li>
+        <li>PlatformIO</li>
+        <li>meshcore_py</li>
+        <li>Meshtastic</li>
+        <li>MQTT · Mosquitto</li>
+        <li>FastAPI</li>
+        <li>NTP</li>
+        <li>LILYGO LoRa32</li>
+      </ul>
+    </div>
+    </div>
+    <!-- HERO PHOTO: uses assets/projects/mig.jpg (same photo as the card). Falls back to the testbed photo until you add it. -->
+    <figure class="p-hero-media">
+  <video
+    src="../assets/projects/mig/sdn.mp4"
+    poster="../assets/projects/mig/sdn-poster.jpg"
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    data-auto>
+  </video>
+</figure>
+  </div>
+</header>
+
+<!-- ============ KEY FACTS ============ -->
+<!-- <section class="p-facts">
+  <div class="wrap">
+    
+    <div class="stats">
+      <div class="stat reveal"><b>100%</b><span>node pairs reachable</span><small>up from 48.3% without the gateway</small></div>
+      <div class="stat reveal"><b>97.5%</b><span>messages delivered</span><small>up from 46.8%</small></div>
+      <div class="stat reveal"><b>1.4 s</b><span>to reach 48.5% coverage</span><small>instead of 4.1 s</small></div>
+      <div class="stat reveal"><b>≈2 ms</b><span>gateway processing</span><small>not the bottleneck</small></div>
+    </div>
+  </div>
+</section> -->
+
+<!-- ============ 01 PROBLEM ============ -->
+<section class="p-sec" id="problem">
+  <div class="wrap p-two">
+    <div class="reveal">
+      <p class="eyebrow">01 · The problem</p>
+      <h2>Two mesh networks, <b>one disaster</b></h2>
+      <p class="intro">Meshtastic and MeshCore both run on LoRa, often on the same boards, yet a message sent on one never reaches the other. They use a different LoRa sync word, different message formats, and different addressing and routing. In a disaster, the community is split by which app they happened to install.</p>
+      <h3 class="p-mini">Who it helps</h3>
+      <ul class="ticks">
+        <li><b>Victim ↔ rescue team</b>, by area</li>
+        <li><b>Rescue team ↔ rescue team</b></li>
+        <li><b>Authority → everyone</b>: short early warnings</li>
+      </ul>
+      <p class="note"></p>
+    </div>
+    <figure class="vframe reveal">
+      <video src="../assets/projects/mig/problem.mp4" poster="../assets/projects/mig/problem-poster.jpg" muted loop playsinline preload="none" data-auto></video>
+      <figcaption>Without a gateway, messages stay inside their own mesh. With MIG in place, they cross over.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 02 GOALS ============ -->
+<section class="p-sec alt">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">02 · Objectives</p>
+      <h2>What the project sets out to do</h2>
+    </div>
+    <div class="cards4">
+      <div class="pcard reveal"><i>1</i><h3>Scalable multi-gateway interworking</h3><p>Many gateways covering one area, adding more without touching end nodes.</p></div>
+      <div class="pcard reveal"><i>2</i><h3>SDN-based gateway management</h3><p>One controller with a live view of every gateway and its forwarding rules.</p></div>
+      <div class="pcard reveal"><i>3</i><h3>Emergency message prioritisation</h3><p>SOS traffic first, without letting fake SOS floods block the network.</p></div>
+      <div class="pcard reveal"><i>4</i><h3>Evaluated on real hardware</h3><p>Lab and field tests on real LoRa boards, not only simulation.</p></div>
+    </div>
+    
+  </div>
+</section>
+
+
+
+<!-- ============ 03 ARCHITECTURE ============ -->
+<section class="p-sec alt" id="architecture">
+  <div class="wrap p-two wide-left">
+    <figure class="fig reveal">
+      <img src="../assets/projects/mig/architecture.webp" alt="MIG architecture: Meshtastic and MeshCore handlers joined by two queues, with an SDN controller above" loading="lazy" data-zoom>
+      <figcaption>Gateway architecture.</figcaption>
+    </figure>
+    <div class="reveal">
+      <p class="eyebrow">03 · Architecture</p>
+      <h2>Inside the <b>gateway</b></h2>
+      <p class="intro">Two LoRa boards, one per protocol, run stock firmware and connect to the gateway host over USB serial.</p>
+      <ol class="flow">
+        <li>A Meshtastic message arrives and is <b>filtered</b>, then <b>rate-limited</b> to 60 messages a minute.</li>
+        <li>It waits in <b>Queue A</b> (up to 100 messages).</li>
+        <li>The MeshCore side picks the right <b>channel mapping</b> and sends it as a native MeshCore message.</li>
+        <li>Traffic the other way follows the same path through <b>Queue B</b>.</li>
+        <li>Above it, the <b>SDN controller</b> handles monitoring, rule installation and Loop prevention.</li>
+      </ol>
+    </div>
+  </div>
+  
+</section>
+
+<!-- ============ 05 TESTBED ============ -->
+<section class="p-sec">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">04 · Hardware prototype</p>
+      <h2>A working gateway on <b>real radios</b></h2>
+      <p class="intro">A Meshtastic user, the gateway and a MeshCore user on a lab bench. On the phones, each user receives the other network's messages, in both directions. This was the project's first deliverable.</p>
+    </div>
+    <div class="testbed">
+      <figure class="fig dark span2 reveal"><img src="../assets/projects/mig/testbed.webp" alt="Single-gateway testbed: two phones, LoRa boards and the gateway on a desk" loading="lazy" data-zoom><figcaption>Single-gateway testbed</figcaption></figure>
+      <figure class="fig dark reveal"><img src="../assets/projects/mig/phone-meshtastic.webp" alt="Meshtastic app showing messages that came from MeshCore" loading="lazy" data-zoom><figcaption>Meshtastic app</figcaption></figure>
+      <figure class="fig dark reveal"><img src="../assets/projects/mig/phone-meshcore.webp" alt="MeshCore app showing messages that came from Meshtastic" loading="lazy" data-zoom><figcaption>MeshCore app</figcaption></figure>
+    </div>
+    <div class="p-two radio reveal">
+      <figure class="fig dark"><img src="../assets/projects/mig/gateway-log.webp" alt="Gateway terminal log while bridging messages" loading="lazy" data-zoom><figcaption>Gateway log while bridging</figcaption></figure>
+      <dl class="spec">
+        <div><dt>Boards</dt><dd>LILYGO LoRa32 (stock firmware)</dd></div>
+        <div><dt>Meshtastic</dt><dd>ANZ SHORT_FAST · 918.875 MHz · 250 kHz · SF7 · CR 4/5</dd></div>
+        <div><dt>MeshCore</dt><dd>NZ Narrow · 917.375 MHz · 62.5 kHz · SF7 · CR 4/5</dd></div>
+        <div><dt>Gateway</dt><dd>Python on a laptop or Raspberry Pi · firmware built with C++ and PlatformIO</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ============ 05 SIMULATOR ============ -->
+<section class="p-sec">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">05 · Simulation</p>
+      <h2>A dual-protocol <b>simulator</b> with a gateway node</h2>
+      <p class="intro">To test networks larger than a lab bench, the team joined the Meshtastic and MeshCore simulators so both meshes share one map, one clock and one radio model, then added a gateway node that runs the real MIG code.</p>
+    </div>
+    <ol class="steps reveal">
+      <li><b>Start</b><span>Meshtasticator, the Meshtastic simulator</span></li>
+      <li><b>MeshCore mode</b><span>Community-built meshcore_sim</span></li>
+      <li><b>Dual mode</b><span>Both meshes on one map, clock and path-loss model</span></li>
+      <li><b>Gateway node</b><span>MT + MC radios joined by MIG code</span></li>
+      <li><b>GUI &amp; placement</b><span>Per-node settings, three placement modes, saved topologies</span></li>
+      <li><b>Evaluation</b><span>With vs without gateway, reachability over time</span></li>
+    </ol>
+    <div class="p-two">
+      <figure class="fig reveal"><img src="../assets/projects/mig/simulator.webp" alt="Dual-protocol simulator GUI with Meshtastic and MeshCore nodes and a gateway" loading="lazy" data-zoom><figcaption>The integrated simulator running both meshes and a gateway</figcaption></figure>
+      <figure class="fig reveal"><img src="../assets/projects/mig/sim-topology.webp" alt="36-node simulated topology in a 3 by 3 km area" loading="lazy" data-zoom><figcaption>Test topology: 36 nodes, random placement, 3 × 3 km</figcaption></figure>
+    </div>
+    <dl class="spec cols reveal">
+      <div><dt>Nodes</dt><dd>15 Meshtastic + 15 MeshCore clients, 5 MeshCore repeaters, 1 gateway</dd></div>
+      <div><dt>Radios</dt><dd>MT: SF7 · 250 kHz · 918.875 MHz · 20 dBm<br>MC: SF7 · 62.5 kHz · 917.375 MHz · 20 dBm</dd></div>
+      <div><dt>Traffic</dt><dd>5 messages of 40 bytes per source · hop limit 7 · no duty-cycle limit</dd></div>
+      <div><dt>Path loss</dt><dd>3GPP suburban macro, matching low-height</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ 06 RESULTS ============ -->
+<section class="p-sec alt" id="results">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">06 · Results</p>
+      <h2>The gateway <b>doubles reach</b></h2>
+      <p class="intro">Each square is a source and destination pair. Without the gateway, nodes only reach their own protocol, about half of all pairs. With it, almost every pair connects.</p>
+    </div>
+    <figure class="fig reveal"><img src="../assets/projects/mig/reachability-matrix.webp" alt="Reachability matrices without and with the gateway" loading="lazy" data-zoom><figcaption>Reachability: without gateway (left) vs with gateway (right)</figcaption></figure>
+    <figure class="fig reveal"><img src="../assets/projects/mig/reachability-time.webp" alt="Network reachability over time with and without the gateway" loading="lazy" data-zoom><figcaption>Delay-constrained reachability R(t): the same coverage is reached much sooner with the gateway</figcaption></figure>
+    
+  </div>
+</section>
+
+<!-- ============ 07 DESENSE + COMMUNITY ============ -->
+<section class="p-sec">
+  <div class="wrap p-two">
+    <div class="reveal">
+      <p class="eyebrow">07 · RF desensitization</p>
+      <h2>Two radios, <b>one box</b></h2>
+      <p class="intro">A gateway puts a Meshtastic radio and a MeshCore radio side by side. When one transmits, it can make the other briefly "deaf". We measured the extra packet loss against antenna spacing to find a safe distance.</p>
+      <ul class="ticks small">
+        <li>At 0.25 m apart, a weak receiver (−115 dBm) lost an extra <b>34%</b> of packets.</li>
+        <li>The loss falls quickly with distance: about 4% at 1.5 m, under 1% at 3 m.</li>
+      </ul>
+    </div>
+    <figure class="fig reveal"><img src="../assets/projects/mig/desense.webp" alt="Chart of extra packet loss against antenna spacing" loading="lazy" data-zoom><figcaption>Extra packet loss vs antenna spacing</figcaption></figure>
+  </div>
+  
+</section>
+
+<!-- ============ 08 SDN ============ -->
+<section class="p-sec alt" id="sdn">
+  <div class="wrap p-two">
+    <figure class="vframe wide reveal">
+      <video src="../assets/projects/mig/sdn.mp4" poster="../assets/projects/mig/sdn-poster.jpg" muted loop playsinline preload="none" data-auto></video>
+      <figcaption>With SDN, the controller picks one gateway to forward each message, so overlapping gateways don't send duplicates.</figcaption>
+    </figure>
+    <div class="reveal">
+      <p class="eyebrow">08 · SDN control <span class="pill-tag">In progress</span></p>
+      <h2>Many gateways, <b>one controller</b></h2>
+      <p class="intro">When several gateways cover one area, the same message could be bridged several times. An SDN controller manages the gateways (never the end nodes) and sends each one simple rules.</p>
+      <p class="intro">Each gateway works like an OpenFlow-style switch with a match → action flow table. A FastAPI controller with a web dashboard programs those tables over MQTT. The controller runs on an Oracle Cloud VM.</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="rules reveal">
+      <div class="r-row r-head"><span>Rule</span><span>Condition</span><span>Action</span></div>
+      <div class="r-row"><span>Gateway selection</span><span>Assigned to this gateway</span><span class="act">FORWARD</span></div>
+      <div class="r-row"><span>Duplicate suppression</span><span>Message already bridged</span><span class="act">DROP</span></div>
+      <div class="r-row"><span>Redundant forwarding</span><span>Another gateway is assigned</span><span class="act">SUPPRESS</span></div>
+      <div class="r-row"><span>Emergency traffic</span><span>Authorised high-priority message</span><span class="act">PRIORITIZE</span></div>
+      <div class="r-row"><span>Congestion</span><span>Gateway overloaded</span><span class="act">RATE LIMIT</span></div>
+      <div class="r-row"><span>Failure recovery</span><span>Primary gateway down</span><span class="act">ACTIVATE BACKUP</span></div>
+    </div>
+    <h3 class="p-mini reveal">When the Internet goes down</h3>
+    <div class="outage reveal">
+      <div class="o-step ok"><b>Internet available</b><span>Centralised control</span><ul><li>Global network view</li><li>Dynamic rule updates</li><li>Coordinated forwarding</li></ul></div>
+      <div class="o-step down"><b>Internet unavailable</b><span>Autonomous operation</span><ul><li>Local bridging continues</li><li>Cached forwarding rules</li><li>Local duplicate suppression</li></ul></div>
+      <div class="o-step ok"><b>Internet restored</b><span>Resynchronisation</span><ul><li>Gateways reconnect</li><li>State sync</li><li>Updated forwarding rules</li></ul></div>
+    </div>
+    
+  </div>
+</section>
+
+<!-- ============ 09 PRIORITISATION ============ -->
+<section class="p-sec">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">09 · Emergency prioritisation <span class="pill-tag">In progress</span></p>
+      <h2>SOS first, <b>but capped</b></h2>
+      <p class="intro">Research on post-disaster networks shows that a simple "emergency always first" rule lets SOS copies crowd out everything else. The proposed scheduler gives emergencies a fast lane with a cap, and shares the rest fairly by airtime.</p>
+    </div>
+    <figure class="fig reveal"><img src="../assets/projects/mig/scheduler.webp" alt="Scheduler pipeline: classify, admit, schedule, send; with P0, P1 and P2 classes" loading="lazy" data-zoom><figcaption>Proposed scheduler pipeline</figcaption></figure>
+    
+  </div>
+</section>
+
+
+<!-- ============ 10 GALLERY ============ -->
+<section class="p-sec" id="gallery">
+  <div class="wrap">
+    <div class="reveal">
+      <p class="eyebrow">10 · Gallery</p>
+      <h2>Photos &amp; <b>videos</b></h2>
+    </div>
+    <!--
+      GALLERY: put your own photos in assets/projects/mig/ as photo-1.jpg … photo-6.jpg
+      and a demo video as demo.mp4. Until a file exists, a placeholder shows its name.
+      Change the <figcaption> text to describe each one. Delete any <figure> you don't need.
+    -->
+    <div class="gallery">
+      <figure class="g-item video">
+        <div class="media tiles"><video src="../assets/projects/mig/demo.mp4" controls playsinline preload="metadata" onerror="this.parentNode.classList.add('missing')"></video><span class="ph"><b>▶</b><small>assets/projects/mig/demo.mp4</small></span></div>
+        <figcaption>Demo video</figcaption>
+      </figure>
+      <figure class="g-item"><div class="media tiles"><img src="../assets/projects/mig/photo-1.jpg" alt="" loading="lazy" data-zoom onerror="this.parentNode.classList.add('missing')"><span class="ph"><b>1</b><small>assets/projects/mig/photo-1.jpg</small></span></div><figcaption>Photo caption</figcaption></figure>
+      <figure class="g-item"><div class="media tiles"><img src="../assets/projects/mig/photo-2.jpg" alt="" loading="lazy" data-zoom onerror="this.parentNode.classList.add('missing')"><span class="ph"><b>2</b><small>assets/projects/mig/photo-2.jpg</small></span></div><figcaption>Photo caption</figcaption></figure>
+      <figure class="g-item"><div class="media tiles"><img src="../assets/projects/mig/photo-3.jpg" alt="" loading="lazy" data-zoom onerror="this.parentNode.classList.add('missing')"><span class="ph"><b>3</b><small>assets/projects/mig/photo-3.jpg</small></span></div><figcaption>Photo caption</figcaption></figure>
+      <figure class="g-item"><div class="media tiles"><img src="../assets/projects/mig/photo-4.jpg" alt="" loading="lazy" data-zoom onerror="this.parentNode.classList.add('missing')"><span class="ph"><b>4</b><small>assets/projects/mig/photo-4.jpg</small></span></div><figcaption>Photo caption</figcaption></figure>
+      <figure class="g-item"><div class="media tiles"><img src="../assets/projects/mig/photo-5.jpg" alt="" loading="lazy" data-zoom onerror="this.parentNode.classList.add('missing')"><span class="ph"><b>5</b><small>assets/projects/mig/photo-5.jpg</small></span></div><figcaption>Photo caption</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ END ============ -->
+<section class="cta-wrap">
+  <div class="wrap">
+    <div class="cta tiles reveal">
+      <h2>Let's talk about the technology.</h2>
+      <p>Interested in the research, technical architecture or potential applications?</p>
+      <div class="p-cta-btns">
+        <a class="btn btn-light" href="mailto:weerakoonhanshana@gmail.com">Email me</a>
+        <a class="btn btn-ghost" href="../index.html#work">← Back to all projects</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <p class="foot-name">Hanshana Weerakoon</p>
+        <div class="foot-links">
+        
+
+          <a href="#problem"><b>Problem</b></a>
+          <a href="#architecture"><b>Architecture</b></a>
+          <a href="#results"><b>Results</b></a>
+          <a href="#sdn"><b>SDN</b></a>
+          <a href="#gallery"><b>Gallery</b></a>
+
+
+        </div>
+      </div>
+      <div class="socials">
+                <a href="https://github.com/hanshanaweerakoon" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5"/></svg></a>
+        <a href="https://www.linkedin.com/in/hanshana-weerakoon-24aa3237a" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11v5M8 8v.01M12 16v-5M16 16v-3a2 2 0 1 0 -4 0M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4z"/></svg></a>
+        <a href="mailto:weerakoonhanshana@gmail.com"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2zM3 7l9 6l9 -6"/></svg></a>
+        
+      </div>
+    </div>
+    <div class="foot-bot"><span>© 2026 Hanshana Weerakoon</span><a href="#top">Back to top ↑</a></div>
+  </div>
+  <div class="giant" aria-hidden="true">HANSHANA</div>
+</footer>
+
+<!-- full-size image viewer -->
+<div class="lightbox" id="lightbox" hidden><img alt=""><button aria-label="Close">×</button></div>
+
+<script src="../js/project.js?v=1" defer></script>
+</body>
+</html>

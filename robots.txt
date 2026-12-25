@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://portfolio.hanshana-weerakoon.tech/sitemap.xml

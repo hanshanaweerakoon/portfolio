@@ -1,0 +1,13 @@
+Drop your project photos in this folder with exactly these names
+(JPG, or change the extension in index.html if you use .webp/.png):
+
+Featured (16:10, about 1600 x 1000 px):
+  mig.jpg                 Mesh Interworking Gateway (boards, setup, or a results chart)
+  network-monitoring.jpg  Grafana dashboard screenshot (blur any confidential Dialog data)
+  fiber-gis.jpg           Leaflet map of the backbone routes
+  bladerf.jpg             BladeRF / GNU Radio setup or GUI
+
+More projects (16:9, about 1280 x 720 px):
+  ecc-ml.jpg  rebotnet.jpg  led-wristband.jpg  voice-over.jpg  stepper.jpg  library.jpg
+
+Until a photo exists, the site shows a red placeholder, so nothing breaks.
