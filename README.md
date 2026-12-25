@@ -36,13 +36,6 @@ python3 -m http.server 8000
 
 Open http://localhost:8000 in your browser.
 
-## Author
-
-Hanshana Weerakoon
-
-Electronic & Telecommunication Engineering Undergraduate  
-University of Moratuwa, Sri Lanka
-
 ## Copyright
 
 © 2026 Hanshana Weerakoon.
